@@ -1,66 +1,215 @@
-.d-editor-preview,
-.cooked {
-  pre[data-code-wrap="svgbob"] {
-    overflow-y: auto;
-    margin: 1em 0;
-    font-size: var(--font-0);
+.svgbob-wrapper {
+  position: relative;
+  width: fit-content;
+  max-width: 100%;
+  margin: 1em 0;
 
-    &:not([data-processed="true"]) {
-      // prevents text flashing while loading
-      font-size: 0;
+  .svgbob-diagram-controls {
+    position: absolute;
+    z-index: 1;
+    top: 0;
+    right: 0;
+    display: flex;
+    user-select: none;
+  }
+
+  html.no-touch & .svgbob-diagram-controls {
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+
+  html.no-touch &:hover .svgbob-diagram-controls {
+    opacity: 1;
+  }
+}
+
+.d-modal.svgbob-fullscreen {
+  --modal-max-width: 95vw;
+
+  .d-modal__container {
+    width: 100%;
+    height: 100%;
+  }
+
+  .d-modal__body {
+    height: 100%;
+  }
+
+  .svgbob-diagram {
+    width: 100%;
+    height: 100%;
+    max-width: 100%;
+  }
+
+  .svgbob-diagram__source {
+    display: none;
+  }
+}
+
+.svgbob-diagram {
+  position: relative;
+  width: fit-content;
+  max-width: 100%;
+  overflow: auto;
+  font-size: var(--font-0);
+
+  svg {
+    display: block;
+    max-height: none;
+  }
+
+  &__source {
+    margin: 0;
+    padding: 0;
+    background: none;
+    max-height: none;
+
+    // match svgbob's 8x16 cell grid so the source ≈ the rendered SVG
+    font-size: 13px;
+    line-height: 16px;
+  }
+
+  &__loading {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  rect.backdrop {
+    fill: transparent;
+  }
+
+  text {
+    fill: var(--primary);
+    line-height: 0;
+  }
+
+  circle {
+    fill: none;
+    stroke: var(--primary);
+    stroke-width: 2;
+  }
+
+  line {
+    stroke: var(--primary);
+    stroke-width: 2;
+    stroke-opacity: 1;
+    fill-opacity: 1;
+    stroke-linecap: round;
+    stroke-linejoin: miter;
+  }
+
+  path {
+    fill: none;
+    stroke: var(--primary);
+    stroke-width: 2;
+    stroke-opacity: 1;
+    fill-opacity: 1;
+    stroke-linecap: round;
+    stroke-linejoin: miter;
+  }
+
+  line.dashed {
+    stroke-dasharray: 5;
+  }
+
+  .fg_fill {
+    fill: var(--primary);
+  }
+
+  .bg_fill {
+    fill: transparent;
+    stroke: var(--primary);
+    stroke-width: 2;
+  }
+
+  tspan.head {
+    fill: none;
+    stroke: none;
+  }
+}
+
+.composer-svgbob-node {
+  position: relative;
+  white-space: normal;
+
+  &.ProseMirror-selectednode {
+    outline: 2px solid var(--tertiary);
+    outline-offset: 2px;
+  }
+}
+
+.fk-d-menu[data-identifier="svgbob-node-toolbar"] {
+  user-select: none;
+  z-index: z("composer", "dropdown");
+
+  .fk-d-menu__inner-content {
+    overflow: visible;
+  }
+
+  .toolbar__button {
+    background-color: var(--secondary);
+    color: var(--primary-medium);
+    border-radius: var(--d-border-radius);
+
+    .d-icon {
+      color: var(--primary-medium);
     }
 
-    rect.backdrop {
-      fill: transparent;
+    &:hover:not(:disabled) {
+      color: var(--primary);
+
+      .d-icon {
+        color: var(--primary);
+      }
     }
 
-    text {
-      fill: var(--primary);
-      line-height: 0;
+    &:active {
+      background: var(--secondary);
     }
 
-    circle {
-      fill: none;
-      stroke: var(--primary);
-      stroke-width: 2;
+    &:focus-visible {
+      @include default-focus;
+    }
+  }
+}
+
+.svgbob-editor-modal {
+  --modal-max-width: min(90vw, 1000px);
+
+  &__source {
+    width: 100%;
+    min-height: 50vh;
+    font-family: var(--d-font-family--monospace);
+    white-space: pre;
+  }
+
+  .d-modal__header {
+    position: relative;
+  }
+
+  &__expand {
+    position: absolute;
+    top: var(--space-2);
+    inset-inline-end: var(--space-11);
+  }
+
+  &.--expanded {
+    --modal-max-width: 95vw;
+    --modal-max-height: 95vh;
+    --modal-min-height: 95vh;
+
+    .d-modal__body {
+      display: flex;
+      flex: 1;
+      flex-direction: column;
     }
 
-    line {
-      stroke: var(--primary);
-      stroke-width: 2;
-      stroke-opacity: 1;
-      fill-opacity: 1;
-      stroke-linecap: round;
-      stroke-linejoin: miter;
-    }
-
-    path {
-      fill: none;
-      stroke: var(--primary);
-      stroke-width: 2;
-      stroke-opacity: 1;
-      fill-opacity: 1;
-      stroke-linecap: round;
-      stroke-linejoin: miter;
-    }
-
-    line.dashed {
-      stroke-dasharray: 5;
-    }
-
-    .fg_fill {
-      fill: var(--primary);
-    }
-
-    .bg_fill {
-      fill: transparent;
-      stroke: var(--primary);
-      stroke-width: 2;
-    }
-
-    tspan.head {
-      fill: none;
-      stroke: none;
+    .svgbob-editor-modal__source {
+      flex: 1;
+      min-height: 0;
     }
   }
 }
